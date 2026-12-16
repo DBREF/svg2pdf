@@ -1,0 +1,53 @@
+# Release-Paket für SVG2PDF: Beim Veröffentlichen eines GitHub-Releases wird das ZIP
+# svg2pdf-<tag>.zip aus dem Tag gebaut und an das Release gehängt.
+#
+# Ablauf: dev per PR nach main mergen, den Merge-Commit auf main taggen (z. B. 1.0.1) und dazu
+# ein Release mit deutschen Notizen veröffentlichen. Den Rest erledigt dieser Workflow.
+#
+# Das ZIP enthält nur, was zum Konvertieren nötig ist (wie 1.0.0). `git archive` wendet
+# .gitattributes an: LF für alle Textdateien, CRLF für svg2pdf_run.bat.
+#
+# Ein Release, das selbst mit GITHUB_TOKEN angelegt wurde, löst keinen Workflow aus; Releases daher
+# von Hand oder mit `gh release create` unter dem eigenen Konto anlegen.
+
+name: Release-Paket
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: ZIP bauen und anhängen
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Version im Quelltext prüfen
+        # Der Kopf von svg2pdf.py nennt die Version; sie muss zum Tag passen.
+        run: |
+          grep -qx "Version: ${TAG}" svg2pdf.py || {
+            echo "::error file=svg2pdf.py::Version im Kopf von svg2pdf.py passt nicht zum Tag ${TAG}"
+            exit 1
+          }
+
+      - name: ZIP bauen
+        run: |
+          git archive --format=zip --prefix="svg2pdf-${TAG}/" -o "svg2pdf-${TAG}.zip" "${TAG}" \
+            LICENSE README.md requirements.txt svg2pdf_run.bat svg2pdf.py
+          unzip -l "svg2pdf-${TAG}.zip"
+
+      - name: An das Release hängen
+        run: gh release upload "${TAG}" "svg2pdf-${TAG}.zip" --clobber
