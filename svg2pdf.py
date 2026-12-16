@@ -13,7 +13,7 @@ Features:
 - Windows-optimiert
 
 Autor: Fabian Schöpflin
-Version: 1.0.0
+Version: 1.0.1
 """
 
 # --- Standardbibliotheken ---

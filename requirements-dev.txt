@@ -1,6 +1,6 @@
 # Python-Pakete für die Entwicklung von SVG2PDF
 #
-# Ergänzt requirements.txt um Lint und Typprüfung. Die Versionen sind die der CI:
+# Ergänzt requirements.txt um Lint, Typprüfung und Tests. Die Versionen sind die der CI:
 # .github/workflows/checks.yml installiert aus dieser Datei.
 -r requirements.txt
 
@@ -10,3 +10,7 @@ ruff==0.17.6
 # Typprüfung (Konfiguration in pyrightconfig.json). Das Extra "nodejs" bringt die Node-Laufzeit
 # als Python-Paket mit.
 pyright[nodejs]==1.1.414
+
+# Tests mit Abdeckung (Konfiguration in pytest.ini)
+pytest==9.2.0
+pytest-cov==7.1.0
