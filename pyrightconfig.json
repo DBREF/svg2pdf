@@ -1,5 +1,5 @@
 {
-	"include": ["svg2pdf.py"],
+	"include": ["svg2pdf.py", "tests"],
 	"venvPath": ".",
 	"venv": ".venv",
 	"pythonVersion": "3.15",

@@ -1,4 +1,4 @@
-# Ruff, Biome und Pyright für SVG2PDF in einem Job (Vorbild: infralira).
+# Ruff, Biome, Pyright und pytest für SVG2PDF in einem Job (Vorbild: infralira).
 #
 # Ein Job statt mehrerer Workflows: Jeder Workflow startet einen eigenen Runner, richtet Python neu
 # ein und wird auf eine volle Minute aufgerundet - unter Windows doppelt berechnet. Die Prüfungen
@@ -9,7 +9,12 @@
 # Windows statt Linux, weil SVG2PDF für Windows ausgelegt ist (pythonPlatform in
 # pyrightconfig.json).
 #
-# Geprüft wird der gesamte Bestand, nicht nur die geänderten Dateien. Eine Testsuite gibt es nicht.
+# Geprüft wird der gesamte Bestand, nicht nur die geänderten Dateien. Dazu läuft die Testsuite
+# (pytest, Mindestabdeckung 99 %).
+#
+# Der Job heißt weiter "Ruff, Biome, Pyright", obwohl er auch die Tests ausführt: Unter diesem
+# Namen verlangt das Ruleset für dev und main den Status-Check. Eine Umbenennung nur zusammen mit
+# dem Ruleset.
 
 name: Prüfungen
 
@@ -82,3 +87,11 @@ jobs:
       - name: Pyright
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m pyright --pythonpath "$(python -c 'import sys; print(sys.executable)')"
+
+      # --- Tests --------------------------------------------------------------------------------
+      #
+      # pytest mit Abdeckung; Mindestabdeckung (99 %) und übrige Optionen stehen in pytest.ini,
+      # damit lokal und in der CI dasselbe gilt.
+      - name: pytest
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m pytest
